@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 const SMART_START = "<!-- crisp-asr-ai:start -->";
 const SMART_END = "<!-- crisp-asr-ai:end -->";
 
@@ -10,7 +11,7 @@ export interface TranscriptSection {
 
 export class SmartNoteConflictError extends Error {
   constructor() {
-    super("原始转写在 AI 处理期间发生了变化，请重新生成");
+    super(t("原始转写在 AI 处理期间发生了变化，请重新生成", "The original transcript changed during AI processing. Regenerate"));
     this.name = "SmartNoteConflictError";
   }
 }

@@ -7,6 +7,7 @@ import {
   LiveAudioMixer,
   type LiveAudioMixerOptions,
 } from "./audio-mixer";
+import { t } from "./i18n";
 
 interface AudioMixer {
   start: (streams: MediaStream[]) => Promise<MediaStream>;
@@ -44,11 +45,11 @@ export class LivePcmCapture {
 
   async acquire(): Promise<void> {
     if (this.acquired) {
-      throw new Error("实时音频输入已经获取");
+      throw new Error(t("实时音频输入已经获取", "Live audio input is already acquired"));
     }
     const mediaDevices = this.ownerWindow.navigator.mediaDevices;
     if (!mediaDevices) {
-      throw new Error("当前环境无法访问音频输入");
+      throw new Error(t("当前环境无法访问音频输入", "Audio input is not available in this environment"));
     }
     const acquire = this.options.acquireInputs ?? acquireAudioInputs;
     this.acquired = await acquire(
@@ -62,10 +63,10 @@ export class LivePcmCapture {
   async start(): Promise<MediaStream> {
     const acquired = this.acquired;
     if (!acquired) {
-      throw new Error("请先获取实时音频输入");
+      throw new Error(t("请先获取实时音频输入", "Acquire live audio input first"));
     }
     if (this.mixer) {
-      throw new Error("实时音频混音已经开始");
+      throw new Error(t("实时音频混音已经开始", "Live audio mixing has already started"));
     }
     const createMixer = this.options.createMixer
       ?? ((ownerWindow, options) => new LiveAudioMixer(ownerWindow, options));

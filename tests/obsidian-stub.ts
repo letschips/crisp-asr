@@ -357,3 +357,8 @@ export const Platform = {
   isWin: false,
   isLinux: false,
 };
+
+// 界面语言：测试默认中文，i18n 测试通过 globalThis.__OBSIDIAN_LANGUAGE__ 切换。
+export function getLanguage(): string {
+  return (globalThis as { __OBSIDIAN_LANGUAGE__?: string }).__OBSIDIAN_LANGUAGE__ ?? "zh";
+}

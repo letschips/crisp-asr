@@ -12,6 +12,7 @@ import {
   parseServerFrame,
 } from "./doubao-protocol";
 import { recognitionRequestFields } from "./recognition-context";
+import { t } from "./i18n";
 
 export interface QueuedAudioPacket {
   audio: Uint8Array;
@@ -26,7 +27,7 @@ export class PendingAudioQueue {
 
   push(audio: Uint8Array): QueuedAudioPacket | null {
     if (this.finished) {
-      throw new Error("实时转写已经结束");
+      throw new Error(t("实时转写已经结束", "Live transcription has already ended"));
     }
     const previous = this.pending;
     this.pending = audio.slice();
@@ -43,7 +44,7 @@ export class PendingAudioQueue {
 
   finish(): QueuedAudioPacket {
     if (this.finished) {
-      throw new Error("实时转写已经结束");
+      throw new Error(t("实时转写已经结束", "Live transcription has already ended"));
     }
     this.finished = true;
     this.sequence += 1;
@@ -95,7 +96,7 @@ export class DoubaoStreamingClient {
 
   async connect(): Promise<void> {
     if (this.socket) {
-      throw new Error("实时转写连接已经存在");
+      throw new Error(t("实时转写连接已经存在", "A live transcription connection already exists"));
     }
     const socket = createPlatformWebSocket(STREAM_URL, {
       headers: {
@@ -120,7 +121,7 @@ export class DoubaoStreamingClient {
         const parsed = parseServerFrame(rawDataToBytes(data));
         if (parsed.type === "error") {
           throw new Error(
-            `豆包实时识别失败：${parsed.code} · ${parsed.message}`,
+            t(`豆包实时识别失败：${parsed.code} · ${parsed.message}`, `Doubao live recognition failed: ${parsed.code} · ${parsed.message}`),
           );
         }
         this.options.onPayload(parsed.payload);
@@ -164,7 +165,7 @@ export class DoubaoStreamingClient {
         socket.off("open", handleOpen);
         socket.off("error", handleInitialError);
         socket.close();
-        reject(new Error("连接豆包 ASR 超时，请检查网络后重试"));
+        reject(new Error(t("连接豆包 ASR 超时，请检查网络后重试", "Connecting to Doubao ASR timed out. Check your network and try again")));
       }, 15_000);
       const handleOpen = (): void => {
         clearTimeout(connectTimeout);
@@ -183,7 +184,7 @@ export class DoubaoStreamingClient {
         clearTimeout(connectTimeout);
         socket.off("open", handleOpen);
         socket.off("error", handleInitialError);
-        reject(new Error("实时转写连接在建立前已断开"));
+        reject(new Error(t("实时转写连接在建立前已断开", "The live transcription connection dropped before it was established")));
       };
       socket.once("open", handleOpen);
       socket.once("error", handleInitialError);
@@ -238,7 +239,7 @@ export class DoubaoStreamingClient {
     if (this.reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
       this.dead = true;
       this.options.onError(
-        new Error("实时转写连接已断开，自动重连失败"),
+        new Error(t("实时转写连接已断开，自动重连失败", "The live transcription connection dropped and automatic reconnect failed")),
       );
       return;
     }
@@ -263,7 +264,7 @@ export class DoubaoStreamingClient {
       await this.connect();
       const reconnectedSocket = this.socket as IWebSocket | null;
       if (!reconnectedSocket || reconnectedSocket.readyState !== WS_OPEN) {
-        throw new Error("实时转写重连未能保持连接");
+        throw new Error(t("实时转写重连未能保持连接", "The live transcription connection could not be kept after reconnecting"));
       }
       this.reconnecting = false;
       this.reconnectAttempts = 0;
@@ -277,7 +278,7 @@ export class DoubaoStreamingClient {
       if (this.reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
         this.dead = true;
         this.options.onError(
-          new Error("实时转写连接已断开，自动重连失败"),
+          new Error(t("实时转写连接已断开，自动重连失败", "The live transcription connection dropped and automatic reconnect failed")),
         );
       } else {
         void this.attemptReconnect();
@@ -298,7 +299,7 @@ export class DoubaoStreamingClient {
     this.finishPromise = new Promise((resolve) => {
       this.resolveFinish = resolve;
       this.finishTimer = setTimeout(() => {
-        this.options.onError(new Error("转写收尾超时，末尾内容可能不完整"));
+        this.options.onError(new Error(t("转写收尾超时，末尾内容可能不完整", "Finishing the transcription timed out. The ending may be incomplete")));
         this.completeFinish();
       }, 5_000);
     });

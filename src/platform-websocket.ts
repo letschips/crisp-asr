@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 export const WS_CONNECTING = 0;
 export const WS_OPEN = 1;
 export const WS_CLOSING = 2;
@@ -82,7 +83,7 @@ export function createPlatformWebSocket(
     if (NodeWs) {
       return new NodeWs(url, options) as unknown as IWebSocket;
     }
-    throw new Error("当前环境不支持 WebSocket");
+    throw new Error(t("当前环境不支持 WebSocket", "WebSocket is not supported in this environment"));
   }
 
   const ws = new NativeWS(url);
@@ -139,7 +140,7 @@ export function createPlatformWebSocket(
 
   ws.onopen = () => wrapper.emit("open");
   ws.onclose = (ev: CloseEvent) => wrapper.emit("close", ev.code, ev.reason);
-  ws.onerror = () => wrapper.emit("error", new Error("WebSocket 连接异常"));
+  ws.onerror = () => wrapper.emit("error", new Error(t("WebSocket 连接异常", "WebSocket connection error")));
   ws.onmessage = async (ev: MessageEvent) => {
     let data = ev.data;
     if (typeof Blob !== "undefined" && data instanceof Blob) {

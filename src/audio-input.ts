@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 export interface MicrophoneDevice {
   deviceId: string;
   label: string;
@@ -60,10 +61,10 @@ export async function listMicrophoneDevices(
     entry.kind === "audioinput" && entry.deviceId !== "default"
   );
   return [
-    { deviceId: "default", label: "系统默认" },
+    { deviceId: "default", label: t("系统默认", "System default") },
     ...microphones.map((entry, index) => ({
       deviceId: entry.deviceId,
-      label: entry.label.trim() || `麦克风 ${index + 1}`,
+      label: entry.label.trim() || t(`麦克风 ${index + 1}`, `Microphone ${index + 1}`),
     })),
   ];
 }
@@ -101,7 +102,7 @@ export function preservePreferredMicrophone(
     ...devices,
     {
       deviceId: preferredDeviceId,
-      label: "已选麦克风（当前不可用）",
+      label: t("已选麦克风（当前不可用）", "Selected microphone (unavailable)"),
     },
   ];
 }
@@ -144,7 +145,7 @@ export async function acquireAudioInputs(
   let usedDefaultFallback = false;
   try {
     if (!mediaDevices.getUserMedia) {
-      throw new Error("当前环境无法访问麦克风");
+      throw new Error(t("当前环境无法访问麦克风", "Microphone is not available in this environment"));
     }
     let microphone: MediaStream;
     try {
@@ -190,7 +191,7 @@ export async function acquireAudioInputs(
     microphone: {
       deviceId: microphoneSettings?.deviceId
         ?? (usedDefaultFallback ? "default" : microphoneDeviceId),
-      label: microphoneTrack?.label?.trim() || "系统默认",
+      label: microphoneTrack?.label?.trim() || t("系统默认", "System default"),
       usedDefaultFallback,
     },
     stop: () => {

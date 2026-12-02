@@ -1,5 +1,6 @@
 import { Modal, Notice, type App } from "obsidian";
 import { AiProcessingCancelledError } from "./ai-processing";
+import { t } from "./i18n";
 
 interface SmartProcessingRunContext {
   signal: AbortSignal;
@@ -55,7 +56,7 @@ export class SmartProcessingModal extends Modal {
     this.controller?.abort();
     const controller = new AbortController();
     this.controller = controller;
-    this.renderProgress(0, 1, "准备处理");
+    this.renderProgress(0, 1, t("准备处理", "Preparing"));
     try {
       const result = await this.options.run({
         signal: controller.signal,
@@ -99,12 +100,12 @@ export class SmartProcessingModal extends Modal {
     const detail = document.createElement("span");
     detail.textContent = total > 1
       ? `${Math.min(current, total)} / ${total}`
-      : "正在连接所选模型";
+      : t("正在连接所选模型", "Connecting to the selected model");
     info.append(heading, detail);
     progress.append(pulse, info);
     const actions = document.createElement("div");
     actions.className = "crisp-asr-smart-modal__actions";
-    createButton(actions, "取消", "is-secondary", () => {
+    createButton(actions, t("取消", "Cancel"), "is-secondary", () => {
       this.controller?.abort();
       this.close();
     });
@@ -116,20 +117,20 @@ export class SmartProcessingModal extends Modal {
     this.contentEl.replaceChildren();
     const hint = document.createElement("p");
     hint.className = "crisp-asr-smart-preview__hint";
-    hint.textContent = "原始转写不会被覆盖";
+    hint.textContent = t("原始转写不会被覆盖", "The original transcript will not be overwritten");
     const preview = document.createElement("div");
     preview.className = "crisp-asr-smart-preview";
     const original = document.createElement("section");
     original.className = "crisp-asr-smart-preview__original";
     const originalTitle = document.createElement("strong");
-    originalTitle.textContent = "原始转写";
+    originalTitle.textContent = t("原始转写", "Original transcript");
     const originalBody = document.createElement("div");
     originalBody.textContent = this.options.original;
     original.append(originalTitle, originalBody);
     const result = document.createElement("section");
     result.className = "crisp-asr-smart-preview__result";
     const resultTitle = document.createElement("strong");
-    resultTitle.textContent = "智能整理";
+    resultTitle.textContent = t("智能整理", "Smart cleanup");
     const resultBody = document.createElement("div");
     resultBody.textContent = this.result;
     result.append(resultTitle, resultBody);
@@ -137,18 +138,18 @@ export class SmartProcessingModal extends Modal {
 
     const actions = document.createElement("div");
     actions.className = "crisp-asr-smart-modal__actions";
-    createButton(actions, "重新生成", "is-secondary", () => {
+    createButton(actions, t("重新生成", "Regenerate"), "is-secondary", () => {
       void this.execute();
     });
-    createButton(actions, "复制", "is-secondary", () => {
+    createButton(actions, t("复制", "Copy"), "is-secondary", () => {
       void window.navigator.clipboard?.writeText(this.result)
-        .then(() => new Notice("Crisp ASR：结果已复制"))
-        .catch(() => new Notice("Crisp ASR：复制失败", 5_000));
+        .then(() => new Notice(t("Crisp ASR：结果已复制", "Crisp ASR: Result copied")))
+        .catch(() => new Notice(t("Crisp ASR：复制失败", "Crisp ASR: Copy failed"), 5_000));
     });
-    createButton(actions, "放弃", "is-secondary", () => this.close());
+    createButton(actions, t("放弃", "Discard"), "is-secondary", () => this.close());
     const apply = createButton(
       actions,
-      "写入笔记",
+      t("写入笔记", "Write to note"),
       "is-primary",
       () => {
         apply.disabled = true;
@@ -159,7 +160,7 @@ export class SmartProcessingModal extends Modal {
             const message = error instanceof Error
               ? error.message
               : String(error);
-            new Notice(`Crisp ASR 写入失败：${message}`, 8_000);
+            new Notice(t(`Crisp ASR 写入失败：${message}`, `Crisp ASR: Write failed: ${message}`), 8_000);
           });
       },
     );
@@ -172,14 +173,14 @@ export class SmartProcessingModal extends Modal {
     const errorBox = document.createElement("div");
     errorBox.className = "crisp-asr-smart-error";
     const heading = document.createElement("strong");
-    heading.textContent = "处理失败";
+    heading.textContent = t("处理失败", "Processing failed");
     const detail = document.createElement("p");
     detail.textContent = error instanceof Error ? error.message : String(error);
     errorBox.append(heading, detail);
     const actions = document.createElement("div");
     actions.className = "crisp-asr-smart-modal__actions";
-    createButton(actions, "关闭", "is-secondary", () => this.close());
-    createButton(actions, "重试", "is-primary", () => {
+    createButton(actions, t("关闭", "Close"), "is-secondary", () => this.close());
+    createButton(actions, t("重试", "Retry"), "is-primary", () => {
       void this.execute();
     });
     this.contentEl.append(errorBox, actions);

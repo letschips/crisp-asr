@@ -1,4 +1,5 @@
 import type { AiProvider, AiThinking } from "./settings";
+import { t } from "./i18n";
 
 export interface AiHttpRequest {
   url: string;
@@ -30,7 +31,7 @@ export interface AiTextRequest {
 
 /** Current DeepSeek API model IDs (api-docs.deepseek.com, reviewed 2026-10-11). */
 export const DEEPSEEK_MODELS: ReadonlyArray<readonly [string, string]> = [
-  ["deepseek-flash", "DeepSeek V4.1 Flash（推荐）"],
+  ["deepseek-flash", t("DeepSeek V4.1 Flash（推荐）", "DeepSeek V4.1 Flash (recommended)")],
   ["deepseek-v4-pro", "DeepSeek V4 Pro"],
 ];
 
@@ -64,11 +65,11 @@ function deepSeekOptions(thinking: AiThinking | undefined): Record<string, unkno
 }
 
 const PROVIDER_NAMES: Record<AiProvider, string> = {
-  ark: "火山方舟",
+  ark: t("火山方舟", "Volcengine Ark"),
   openai: "OpenAI",
   anthropic: "Claude",
   deepseek: "DeepSeek",
-  custom: "自定义 AI",
+  custom: t("自定义 AI", "Custom AI"),
 };
 
 const PROVIDER_BASE_URLS: Record<Exclude<AiProvider, "custom">, string> = {
@@ -111,7 +112,7 @@ export function resolveProviderBaseUrl(
   }
   const normalized = trimTrailingSlashes(customBaseUrl ?? "");
   if (!/^https?:\/\/[^/]+/i.test(normalized)) {
-    throw new AiProviderError("请填写有效的自定义 AI Base URL");
+    throw new AiProviderError(t("请填写有效的自定义 AI Base URL", "Enter a valid base URL for the custom AI provider"));
   }
   return normalized;
 }
@@ -128,7 +129,7 @@ function extractErrorMessage(json: unknown, fallback: string): string {
   return candidates.find(
     (value): value is string =>
       typeof value === "string" && value.trim().length > 0,
-  )?.trim() ?? "未知错误";
+  )?.trim() ?? t("未知错误", "Unknown error");
 }
 
 function extractOpenAiText(json: unknown): string {
@@ -178,10 +179,10 @@ export async function requestAiText(
     ? normalizeDeepSeekModel(input.model)
     : input.model.trim();
   if (!apiKey) {
-    throw new AiProviderError("请先选择或创建 AI API Key");
+    throw new AiProviderError(t("请先选择或创建 AI API Key", "Select or create an AI API key first"));
   }
   if (!model) {
-    throw new AiProviderError("请先填写 AI 模型名称");
+    throw new AiProviderError(t("请先填写 AI 模型名称", "Enter an AI model name first"));
   }
   const baseUrl = resolveProviderBaseUrl(input.provider, input.baseUrl);
   const anthropic = input.provider === "anthropic";
@@ -224,7 +225,7 @@ export async function requestAiText(
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new AiProviderError(
-      `${providerDisplayName(input.provider)} 网络请求失败：${message}`,
+      t(`${providerDisplayName(input.provider)} 网络请求失败：${message}`, `${providerDisplayName(input.provider)} network request failed: ${message}`),
     );
   }
   if (response.status < 200 || response.status >= 300) {
@@ -232,12 +233,13 @@ export async function requestAiText(
     const hint = deepseek
       && (response.status === 400 || response.status === 404)
       && /model/i.test(detail)
-      ? `；DeepSeek 可能已下线模型 ${model}，请在设置里改用 ${DEFAULT_DEEPSEEK_MODEL}`
+      ? t(`；DeepSeek 可能已下线模型 ${model}，请在设置里改用 ${DEFAULT_DEEPSEEK_MODEL}`, `; DeepSeek may have retired model ${model}, switch to ${DEFAULT_DEEPSEEK_MODEL} in settings`)
       : "";
     throw new AiProviderError(
-      `${providerDisplayName(input.provider)} 请求失败（${
-        response.status
-      }）：${detail}${hint}`,
+      t(
+        `${providerDisplayName(input.provider)} 请求失败（${response.status}）：${detail}${hint}`,
+        `${providerDisplayName(input.provider)} request failed (${response.status}): ${detail}${hint}`,
+      ),
       response.status,
     );
   }
@@ -246,7 +248,7 @@ export async function requestAiText(
     : extractOpenAiText(response.json);
   if (!text) {
     throw new AiProviderError(
-      `${providerDisplayName(input.provider)} 返回了空结果`,
+      t(`${providerDisplayName(input.provider)} 返回了空结果`, `${providerDisplayName(input.provider)} returned an empty result`),
       response.status,
     );
   }

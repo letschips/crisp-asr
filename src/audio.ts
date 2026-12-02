@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 const AUDIO_EXTENSIONS = new Set([
   "aac",
   "flac",
@@ -166,7 +167,7 @@ export async function decodeAudioToPcmWav(
 ): Promise<ArrayBuffer> {
   const AudioContextConstructor = ownerWindow.AudioContext;
   if (!AudioContextConstructor) {
-    throw new Error("当前窗口不支持音频解码");
+    throw new Error(t("当前窗口不支持音频解码", "Audio decoding is not supported in this window"));
   }
   const context = new AudioContextConstructor();
   try {
@@ -180,7 +181,7 @@ export async function decodeAudioToPcmWav(
     return encodePcm16Wav(resampled, 16_000);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`无法解码该音频：${message}`);
+    throw new Error(t(`无法解码该音频：${message}`, `Could not decode this audio: ${message}`));
   } finally {
     await context.close().catch(() => undefined);
   }

@@ -1,5 +1,6 @@
 import type { TranscriptUtterance } from "./transcript";
 import { AsrServiceError } from "./service-error";
+import { t } from "./i18n";
 
 export interface GeminiFile {
   name: string;
@@ -89,7 +90,7 @@ export function parseGeminiTranscribeResponse(
       : `HTTP ${status}`;
     const code = String(errorObj.code || status);
     const isRetryable = status === 429 || status >= 500 || code === "429";
-    throw new AsrServiceError(`Gemini 转写失败: ${message}`, isRetryable, {
+    throw new AsrServiceError(t(`Gemini 转写失败: ${message}`, `Gemini transcription failed: ${message}`), isRetryable, {
       code,
     });
   }
@@ -230,7 +231,7 @@ export function parseGeminiTranscribeResponse(
   const resolvedText = fullText || utterances.map((u) => u.text).join("\n");
   if (!resolvedText.trim()) {
     throw new AsrServiceError(
-      "Gemini 转写失败: 服务返回了空结果",
+      t("Gemini 转写失败: 服务返回了空结果", "Gemini transcription failed: the service returned an empty result"),
       false,
       { code: "EMPTY_RESULT" },
     );

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 export type AiProcessMode = "polish" | "extract" | "custom";
 
 export interface ProcessingMetadata {
@@ -21,7 +22,7 @@ export interface BuildProcessingPromptInput {
 
 export class AiProcessingCancelledError extends Error {
   constructor() {
-    super("AI 处理已取消");
+    super(t("AI 处理已取消", "AI processing cancelled"));
     this.name = "AiProcessingCancelledError";
   }
 }
@@ -73,7 +74,7 @@ export function splitTranscript(
   maxChars = 12_000,
 ): string[] {
   if (!Number.isFinite(maxChars) || maxChars < 1) {
-    throw new Error("maxChars 必须大于 0");
+    throw new Error(t("maxChars 必须大于 0", "maxChars must be greater than 0"));
   }
   if (transcript.length <= maxChars) {
     return transcript ? [transcript] : [];
@@ -128,7 +129,7 @@ export function buildProcessingPrompts(
 ): ProcessingPrompts {
   const transcript = input.transcript;
   if (!transcript.trim()) {
-    throw new Error("原始转写为空，无法进行 AI 处理");
+    throw new Error(t("原始转写为空，无法进行 AI 处理", "The original transcript is empty, so AI processing cannot run"));
   }
   if (input.mode === "polish") {
     return {
@@ -144,7 +145,7 @@ export function buildProcessingPrompts(
   }
   const customPrompt = input.customPrompt?.trim() ?? "";
   if (!customPrompt) {
-    throw new Error("请先在 Crisp ASR 设置中填写自定义 Prompt");
+    throw new Error(t("请先在 Crisp ASR 设置中填写自定义 Prompt", "Enter a custom prompt in Crisp ASR settings first"));
   }
   const expanded = replaceVariables(
     customPrompt,
@@ -178,11 +179,11 @@ export async function runAiProcessing(input: {
   const maxChunkChars = input.maxChunkChars ?? 12_000;
   const chunks = splitTranscript(input.transcript, maxChunkChars);
   if (chunks.length === 0) {
-    throw new Error("原始转写为空，无法进行 AI 处理");
+    throw new Error(t("原始转写为空，无法进行 AI 处理", "The original transcript is empty, so AI processing cannot run"));
   }
   const needsMerge = input.mode === "extract" && chunks.length > 1;
   const total = chunks.length + (needsMerge ? 1 : 0);
-  input.onProgress?.(0, total, "准备处理");
+  input.onProgress?.(0, total, t("准备处理", "Preparing"));
   const results: string[] = [];
   for (let index = 0; index < chunks.length; index += 1) {
     throwIfCancelled(input.signal);
@@ -198,14 +199,14 @@ export async function runAiProcessing(input: {
     input.onProgress?.(
       index + 1,
       total,
-      `正在整理 ${index + 1} / ${chunks.length}`,
+      t(`正在整理 ${index + 1} / ${chunks.length}`, `Processing ${index + 1} / ${chunks.length}`),
     );
   }
   if (!needsMerge) {
     return results.filter(Boolean).join("\n\n").trim();
   }
   throwIfCancelled(input.signal);
-  input.onProgress?.(chunks.length, total, "正在合并重点");
+  input.onProgress?.(chunks.length, total, t("正在合并重点", "Merging highlights"));
   const merged = await input.generate({
     systemPrompt: EXTRACT_RULES,
     userPrompt: `以下内容是同一份长转写的分段提炼结果。请合并重复内容，保留全部关键事实、结论、决定、行动项、负责人、时间节点和待确认问题，输出一份连贯的最终重点笔记：\n\n${
@@ -213,6 +214,6 @@ export async function runAiProcessing(input: {
     }`,
   });
   throwIfCancelled(input.signal);
-  input.onProgress?.(total, total, "重点提炼完成");
+  input.onProgress?.(total, total, t("重点提炼完成", "Highlights ready"));
   return merged.trim();
 }

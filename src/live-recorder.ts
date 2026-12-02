@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 export const WEBM_OPUS_MIME = "audio/webm;codecs=opus";
 const RECORDING_TIMESLICE_MS = 1_000;
 
@@ -81,10 +82,10 @@ export function assertLiveRecordingSupported(
   Recorder: typeof MediaRecorder,
 ): void {
   if (!Recorder) {
-    throw new Error("当前环境不支持实时录音");
+    throw new Error(t("当前环境不支持实时录音", "Live recording is not supported in this environment"));
   }
   if (probeSupportedRecordingMime(Recorder) === null) {
-    throw new Error("当前 Obsidian 环境不支持 WebM/Opus 或 MP4 录音");
+    throw new Error(t("当前 Obsidian 环境不支持 WebM/Opus 或 MP4 录音", "This Obsidian environment supports neither WebM/Opus nor MP4 recording"));
   }
 }
 
@@ -115,7 +116,7 @@ export async function nextLiveAudioPath(
       return candidate;
     }
   }
-  throw new Error("无法为实时录音分配唯一文件名");
+  throw new Error(t("无法为实时录音分配唯一文件名", "Could not allocate a unique file name for the live recording"));
 }
 
 async function ensureFolder(
@@ -153,7 +154,7 @@ export class LiveAudioRecorder {
 
   start(stream: MediaStream): void {
     if (this.recorder) {
-      throw new Error("实时录音已经开始");
+      throw new Error(t("实时录音已经开始", "Live recording has already started"));
     }
     assertLiveRecordingSupported(this.options.Recorder);
     this.mimeConfig = resolveSupportedRecordingMime(this.options.Recorder);
@@ -194,7 +195,7 @@ export class LiveAudioRecorder {
     };
     recorder.onerror = (event) => {
       const cause = (event as Event & { error?: Error }).error;
-      this.recorderError = cause ?? new Error("浏览器录音失败");
+      this.recorderError = cause ?? new Error(t("浏览器录音失败", "Browser recording failed"));
       if (recorder.state !== "inactive") {
         recorder.stop();
       }
@@ -208,7 +209,7 @@ export class LiveAudioRecorder {
     }
     const recorder = this.recorder;
     if (!recorder) {
-      return Promise.reject(new Error("实时录音尚未开始"));
+      return Promise.reject(new Error(t("实时录音尚未开始", "Live recording has not started")));
     }
     this.stopPromise = new Promise<string>((resolve, reject) => {
       recorder.onstop = () => {
@@ -253,7 +254,7 @@ export class LiveAudioRecorder {
       type: blobType,
     });
     if (blob.size === 0) {
-      throw new Error("实时录音没有产生音频数据");
+      throw new Error(t("实时录音没有产生音频数据", "Live recording produced no audio data"));
     }
     await ensureFolder(this.options.adapter, this.options.folder);
     const path = await nextLiveAudioPath(

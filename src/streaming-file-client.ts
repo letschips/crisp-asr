@@ -16,6 +16,7 @@ import {
 import { extractTranscriptResult } from "./transcript";
 import type { FlashResponse } from "./flash-client";
 import { AsrServiceError } from "./service-error";
+import { t } from "./i18n";
 
 const STREAM_URL =
   "wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_async";
@@ -91,7 +92,7 @@ export async function transcribePcmViaStreaming(
       const frame = parseServerFrame(rawDataToBytes(data));
       if (frame.type === "error") {
         fail(new AsrServiceError(
-          `豆包流式识别失败：${frame.code} · ${frame.message}`,
+          t(`豆包流式识别失败：${frame.code} · ${frame.message}`, `Doubao streaming recognition failed: ${frame.code} · ${frame.message}`),
           false,
           { code: String(frame.code) },
         ));
@@ -109,7 +110,7 @@ export async function transcribePcmViaStreaming(
   }) => {
     const message = response.headers?.["x-api-message"];
     fail(new AsrServiceError(
-      `豆包流式识别连接被拒绝：HTTP ${response.statusCode ?? "?"}${message ? ` · ${message}` : ""}`,
+      t(`豆包流式识别连接被拒绝：HTTP ${response.statusCode ?? "?"}${message ? ` · ${message}` : ""}`, `Doubao streaming recognition connection refused: HTTP ${response.statusCode ?? "?"}${message ? ` · ${message}` : ""}`),
       false,
       { code: String(response.statusCode ?? "") },
     ));
@@ -128,13 +129,13 @@ export async function transcribePcmViaStreaming(
       settle?.(null);
       return;
     }
-    fail(new AsrServiceError("豆包流式识别连接在返回最终结果前断开", true));
+    fail(new AsrServiceError(t("豆包流式识别连接在返回最终结果前断开", "The Doubao streaming connection dropped before the final result"), true));
   });
 
   try {
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => {
-        reject(new AsrServiceError("豆包流式识别连接超时", true));
+        reject(new AsrServiceError(t("豆包流式识别连接超时", "Doubao streaming connection timed out"), true));
       }, OPEN_TIMEOUT_MS);
       socket.once("open", () => {
         clearTimeout(timer);
@@ -204,7 +205,7 @@ export async function transcribePcmViaStreaming(
     if (failure) throw failure;
 
     const finalTimer = setTimeout(() => {
-      fail(new AsrServiceError("豆包流式识别等待最终结果超时", true));
+      fail(new AsrServiceError(t("豆包流式识别等待最终结果超时", "Timed out waiting for the final Doubao streaming result"), true));
     }, FINAL_TIMEOUT_MS);
     const error = await outcome;
     clearTimeout(finalTimer);

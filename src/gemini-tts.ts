@@ -4,12 +4,13 @@ import {
   isRetryableHttpStatus,
   toAsrServiceError,
 } from "./service-error";
+import { t } from "./i18n";
 
 const INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
 
 export const GEMINI_TTS_MODELS = [
-  ["gemini-3.8-flash-lite-tts", "Gemini 3.8 Flash-Lite TTS（快、便宜，适合朗读）"],
-  ["gemini-3.8-flash-tts", "Gemini 3.8 Flash TTS（音质和表现力更好）"],
+  ["gemini-3.8-flash-lite-tts", t("Gemini 3.8 Flash-Lite TTS（快、便宜，适合朗读）", "Gemini 3.8 Flash-Lite TTS (fast, cheap, good for reading aloud)")],
+  ["gemini-3.8-flash-tts", t("Gemini 3.8 Flash TTS（音质和表现力更好）", "Gemini 3.8 Flash TTS (better quality and expressiveness)")],
 ] as const;
 
 export type GeminiTtsModel = typeof GEMINI_TTS_MODELS[number][0];
@@ -82,7 +83,7 @@ export function parseGeminiTtsResponse(json: unknown, status: number): GeminiTts
   if (root.error || status < 200 || status >= 300) {
     const error = asRecord(root.error);
     const message = typeof error.message === "string" ? error.message : `HTTP ${status}`;
-    throw new AsrServiceError(`Gemini 朗读失败: ${message}`, isRetryableHttpStatus(status), {
+    throw new AsrServiceError(t(`Gemini 朗读失败: ${message}`, `Gemini read-aloud failed: ${message}`), isRetryableHttpStatus(status), {
       code: String(error.code ?? status),
     });
   }
@@ -97,7 +98,7 @@ export function parseGeminiTtsResponse(json: unknown, status: number): GeminiTts
     }
   }
   if (!last) {
-    throw new AsrServiceError("Gemini 朗读失败: 接口没有返回音频", false);
+    throw new AsrServiceError(t("Gemini 朗读失败: 接口没有返回音频", "Gemini read-aloud failed: the API returned no audio"), false);
   }
   return {
     audio: base64ToArrayBuffer(last.data as string),

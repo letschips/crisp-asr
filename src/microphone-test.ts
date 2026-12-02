@@ -3,6 +3,7 @@ import {
   type LivePcmCaptureOptions,
 } from "./audio-capture";
 import type { MicrophoneInputInfo } from "./audio-input";
+import { t } from "./i18n";
 
 interface TestCapture {
   acquire: () => Promise<void>;
@@ -40,7 +41,7 @@ export class MicrophoneTestSession {
     onStopped: () => void = () => undefined,
   ): Promise<void> {
     if (this.capture) {
-      throw new Error("麦克风测试已经开始");
+      throw new Error(t("麦克风测试已经开始", "Microphone test has already started"));
     }
     const createCapture = this.dependencies.createCapture
       ?? ((ownerWindow, onPacket, options) =>

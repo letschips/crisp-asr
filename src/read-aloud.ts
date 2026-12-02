@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 export type ReadAloudState =
   | "loading"
   | "playing"
@@ -165,7 +166,7 @@ export class HtmlAudioSink implements AudioSink {
       };
       this.settle = () => finish();
       element.onended = () => finish();
-      element.onerror = () => finish(new Error("音频播放失败"));
+      element.onerror = () => finish(new Error(t("音频播放失败", "Audio playback failed")));
       element.play().catch((error) => finish(error));
     });
   }

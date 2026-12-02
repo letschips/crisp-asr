@@ -7,6 +7,7 @@ import {
   isRetryableHttpStatus,
   toAsrServiceError,
 } from "./service-error";
+import { t } from "./i18n";
 
 // 2026-11-19 docs: OpenAI-compatible chat/completions with input_audio; wav/mp3 only.
 export const MIMO_BASE_URL = "https://api.xiaomimimo.com/v1";
@@ -44,7 +45,7 @@ export function readPcm16Wav(wav: ArrayBuffer): Int16Array {
     view.getUint8(offset + 3),
   );
   if (wav.byteLength < 12 || tag(0) !== "RIFF" || tag(8) !== "WAVE") {
-    throw new AsrServiceError("MiMo 转写需要 WAV 音频", false);
+    throw new AsrServiceError(t("MiMo 转写需要 WAV 音频", "MiMo transcription needs WAV audio"), false);
   }
   let offset = 12;
   while (offset + 8 <= wav.byteLength) {
@@ -55,7 +56,7 @@ export function readPcm16Wav(wav: ArrayBuffer): Int16Array {
     }
     offset += 8 + size + (size & 1);
   }
-  throw new AsrServiceError("WAV 音频缺少数据段", false);
+  throw new AsrServiceError(t("WAV 音频缺少数据段", "The WAV audio has no data chunk"), false);
 }
 
 /** Index of the quietest window start in [from, to), by mean absolute amplitude. */
@@ -156,11 +157,11 @@ async function requestSegment(
     json = null;
   }
   if (response.status === 401) {
-    throw new AsrServiceError("MiMo API Key 无效（按量付费 Key 以 sk- 开头）", false);
+    throw new AsrServiceError(t("MiMo API Key 无效（按量付费 Key 以 sk- 开头）", "MiMo API key is invalid (pay-as-you-go keys start with sk-)"), false);
   }
   if (response.status < 200 || response.status >= 300) {
     throw new AsrServiceError(
-      `MiMo 转写失败（${response.status}）：${errorDetail(json, response.text ?? "")}`,
+      t(`MiMo 转写失败（${response.status}）：${errorDetail(json, response.text ?? "")}`, `MiMo transcription failed (${response.status}): ${errorDetail(json, response.text ?? "")}`),
       isRetryableHttpStatus(response.status),
     );
   }
@@ -218,7 +219,7 @@ export async function transcribeMimoFile(
     }))
     .filter((utterance) => utterance.text);
   const text = utterances.map((utterance) => utterance.text).join("\n");
-  if (!text) throw new AsrServiceError("MiMo 服务返回了空结果", false);
+  if (!text) throw new AsrServiceError(t("MiMo 服务返回了空结果", "MiMo returned an empty result"), false);
   return { text, utterances };
 }
 
@@ -235,9 +236,9 @@ export async function runMimoConnectionProbe(apiKey: string): Promise<void> {
     throw toAsrServiceError(error, true);
   }
   if (response.status === 401) {
-    throw new AsrServiceError("MiMo API Key 无效（按量付费 Key 以 sk- 开头）", false);
+    throw new AsrServiceError(t("MiMo API Key 无效（按量付费 Key 以 sk- 开头）", "MiMo API key is invalid (pay-as-you-go keys start with sk-)"), false);
   }
   if (response.status < 200 || response.status >= 300) {
-    throw new AsrServiceError(`MiMo 连接失败（${response.status}）`, isRetryableHttpStatus(response.status));
+    throw new AsrServiceError(t(`MiMo 连接失败（${response.status}）`, `MiMo connection failed (${response.status})`), isRetryableHttpStatus(response.status));
   }
 }

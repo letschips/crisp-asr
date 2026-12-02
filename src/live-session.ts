@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 export interface LiveSessionResources {
   capture: {
     acquire(): Promise<void>;
@@ -28,7 +29,7 @@ function asError(error: unknown): Error {
 
 function throwIfStartupCancelled(signal?: AbortSignal): void {
   if (signal?.aborted) {
-    throw new Error("实时听写启动已取消");
+    throw new Error(t("实时听写启动已取消", "Live dictation start cancelled"));
   }
 }
 

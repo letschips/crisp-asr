@@ -1,4 +1,5 @@
 import type { PersistedFileJob } from "./settings";
+import { t } from "./i18n";
 
 const NON_TERMINAL = new Set<PersistedFileJob["status"]>([
   "queued",
@@ -147,7 +148,7 @@ export class TranscriptionQueue {
 
   async cacheMemoTranscript(id: string, text: string): Promise<void> {
     const job = this.storedJobs.find((entry) => entry.id === id);
-    if (!job?.memoId) throw new Error("速记转写任务已不存在");
+    if (!job?.memoId) throw new Error(t("速记转写任务已不存在", "The memo transcription task no longer exists"));
     job.transcriptText = text;
     await this.commit();
   }
@@ -282,7 +283,7 @@ export class TranscriptionQueue {
   /** Nothing has run yet: park the job as failed so it can be retried or removed, and pause the queue. */
   private failUnsaved(entry: PersistedFileJob): void {
     entry.status = "failed";
-    entry.lastError = "转写队列保存失败，请重试";
+    entry.lastError = t("转写队列保存失败，请重试", "Saving the transcription queue failed. Try again");
     entry.updatedAt = this.now();
     this.stalled = true;
     this.dependencies.onChange?.(this.jobs());

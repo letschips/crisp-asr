@@ -7,6 +7,7 @@ import {
 } from "./platform-websocket";
 import { AsrServiceError } from "./service-error";
 import { arrayBufferToBase64 } from "./platform-crypto";
+import { t } from "./i18n";
 
 export interface GeminiStreamingClientOptions {
   apiKey: string;
@@ -48,12 +49,12 @@ export class GeminiStreamingClient {
 
   async connect(): Promise<void> {
     if (this.socket) {
-      throw new Error("实时转写连接已经存在");
+      throw new Error(t("实时转写连接已经存在", "A live transcription connection already exists"));
     }
 
     const key = this.options.apiKey.trim();
     if (!key) {
-      throw new AsrServiceError("Gemini API Key 不能为空", false, { code: "EMPTY_KEY" });
+      throw new AsrServiceError(t("Gemini API Key 不能为空", "Gemini API key is required"), false, { code: "EMPTY_KEY" });
     }
 
     const wsUrl = `${LIVE_WS_BASE}?key=${encodeURIComponent(key)}`;
@@ -112,7 +113,7 @@ export class GeminiStreamingClient {
               : String(reason)))
           : "";
         const err = new AsrServiceError(
-          `Gemini 实时连接建立失败 (${code}): ${reasonStr || "连接断开"}`,
+          t(`Gemini 实时连接建立失败 (${code}): ${reasonStr || "连接断开"}`, `Gemini live connection failed (${code}): ${reasonStr || "disconnected"}`),
           false,
           { code: String(code) },
         );
@@ -135,7 +136,7 @@ export class GeminiStreamingClient {
           this.socket = null;
         }
         socket.close();
-        const err = new Error("连接 Gemini Live ASR 超时，请检查网络后重试");
+        const err = new Error(t("连接 Gemini Live ASR 超时，请检查网络后重试", "Connecting to Gemini Live ASR timed out. Check your network and try again"));
         this.setupResolve = null;
         this.setupReject = null;
         this.setupTimer = null;
@@ -164,7 +165,7 @@ export class GeminiStreamingClient {
         this.clearSetupTimer();
         socket.off("open", handleOpen);
         socket.off("error", handleInitialError);
-        reject(new Error("Gemini 实时转写连接在建立前已断开"));
+        reject(new Error(t("Gemini 实时转写连接在建立前已断开", "The Gemini live transcription connection dropped before it was established")));
       };
 
       socket.once("open", handleOpen);
@@ -211,9 +212,9 @@ export class GeminiStreamingClient {
     // 2. Handle Server Error
     if (json.error) {
       const errorObj = json.error as Record<string, unknown>;
-      const msg = typeof errorObj.message === "string" ? errorObj.message : "Gemini 实时转写错误";
+      const msg = typeof errorObj.message === "string" ? errorObj.message : t("Gemini 实时转写错误", "Gemini live transcription error");
       const code = String(errorObj.code || "");
-      const err = new AsrServiceError(`Gemini 实时识别异常: ${msg}`, false, { code });
+      const err = new AsrServiceError(t(`Gemini 实时识别异常: ${msg}`, `Gemini live recognition error: ${msg}`), false, { code });
       if (this.setupReject) {
         const reject = this.setupReject;
         this.setupResolve = null;
@@ -351,7 +352,7 @@ export class GeminiStreamingClient {
     if (this.reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
       this.dead = true;
       this.options.onError(
-        new Error("Gemini 实时转写连接已断开，自动重连失败"),
+        new Error(t("Gemini 实时转写连接已断开，自动重连失败", "The Gemini live transcription connection dropped and automatic reconnect failed")),
       );
       return;
     }
@@ -376,7 +377,7 @@ export class GeminiStreamingClient {
       await this.connect();
       const reconnectedSocket = this.socket as IWebSocket | null;
       if (!reconnectedSocket || reconnectedSocket.readyState !== WS_OPEN) {
-        throw new Error("Gemini 实时转写重连未能保持连接");
+        throw new Error(t("Gemini 实时转写重连未能保持连接", "The Gemini live transcription connection could not be kept after reconnecting"));
       }
       this.reconnecting = false;
       this.reconnectAttempts = 0;
@@ -387,7 +388,7 @@ export class GeminiStreamingClient {
       if (this.reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
         this.dead = true;
         this.options.onError(
-          new Error("Gemini 实时转写连接已断开，自动重连失败"),
+          new Error(t("Gemini 实时转写连接已断开，自动重连失败", "The Gemini live transcription connection dropped and automatic reconnect failed")),
         );
       } else {
         void this.attemptReconnect();

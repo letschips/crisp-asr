@@ -1,4 +1,5 @@
 import { CrispAsrLiveOrb } from "./live-orb";
+import { t } from "./i18n";
 
 export type LiveStripMode =
   | "idle"
@@ -47,16 +48,16 @@ export class CrispAsrLiveStrip {
     }
     this.root.className = `crisp-asr-live-strip is-${state.mode}`;
     this.status.textContent = state.mode === "connecting"
-      ? "正在连接"
+      ? t("正在连接", "Connecting")
       : state.mode === "finishing"
-        ? "正在收尾"
-        : "实时听写中";
+        ? t("正在收尾", "Finishing")
+        : t("实时听写中", "Dictating live");
     this.orb?.update(state.mode, state.level ?? 0);
     this.timer.textContent = state.elapsed;
-    this.preview.textContent = state.preview || "声音会继续写入当前目标笔记";
+    this.preview.textContent = state.preview || t("声音会继续写入当前目标笔记", "Speech keeps being written to the target note");
     if (this.stopButton) {
       const connecting = state.mode === "connecting";
-      this.stopButton.textContent = connecting ? "取消" : "结束并写入";
+      this.stopButton.textContent = connecting ? t("取消", "Cancel") : t("结束并写入", "Stop and write");
       this.stopButton.disabled = state.mode !== "listening" && !connecting;
     }
   }
@@ -83,7 +84,7 @@ export class CrispAsrLiveStrip {
     const main = this.document.createElement("button");
     main.type = "button";
     main.className = "crisp-asr-live-strip__main";
-    main.setAttribute("aria-label", "打开 Crisp ASR 转写面板");
+    main.setAttribute("aria-label", t("打开 Crisp ASR 转写面板", "Open the Crisp ASR transcription panel"));
     main.addEventListener("click", this.actions.onOpen);
 
     const pulse = this.document.createElement("span");
@@ -99,7 +100,7 @@ export class CrispAsrLiveStrip {
     const stop = this.document.createElement("button");
     stop.type = "button";
     stop.className = "crisp-asr-live-strip__stop";
-    stop.textContent = "结束并写入";
+    stop.textContent = t("结束并写入", "Stop and write");
     stop.addEventListener("click", (event) => {
       event.stopPropagation();
       this.actions.onStop();

@@ -9,6 +9,7 @@ import {
   recognitionRequestFields,
   type RecognitionEnhancement,
 } from "./recognition-context";
+import { t } from "./i18n";
 
 export interface FlashResponse {
   text: string;
@@ -69,8 +70,12 @@ function normalizedHeaders(
 }
 
 // Volcengine took the flash (极速版) resource off its console for new accounts (docs, 2026-11-03).
-const FLASH_ACCESS_HINT = "请检查豆包 API Key；新开通的账号已无法开通录音文件识别极速版，"
-  + "电脑端会改用流式识别 2.0，手机端可在设置里改用 Gemini 转写，或联系火山引擎技术支持开通";
+const FLASH_ACCESS_HINT = t(
+  "请检查豆包 API Key；新开通的账号已无法开通录音文件识别极速版，"
+    + "电脑端会改用流式识别 2.0，手机端可在设置里改用 Gemini 转写，或联系火山引擎技术支持开通",
+  "Check your Doubao API key. New accounts can no longer enable the flash file recognition tier: "
+    + "desktop falls back to streaming recognition 2.0; on mobile, switch to Gemini in settings or ask Volcengine support to enable it",
+);
 
 /** The flash resource rejected the key: not enabled for this account, or a bad key. */
 export class FlashAccessError extends AsrServiceError {}

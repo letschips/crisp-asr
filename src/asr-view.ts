@@ -10,6 +10,7 @@ import { DICTATION_PROFILES } from "./dictation-profile";
 import { CRISP_ASR_ICON_ID, ICON_BARS_SCALE_MIDDLE_SVG } from "./icon";
 import { formatLocalMinute } from "./transcript";
 import type { ReadAloudStatus } from "./read-aloud";
+import { t } from "./i18n";
 
 export const CRISP_ASR_VIEW_TYPE = "crisp-asr";
 
@@ -41,34 +42,34 @@ function formatReadAloudStatus(status: ReadAloudStatus): string {
   const progress = `${status.index + 1}/${status.total}`;
   switch (status.state) {
     case "loading":
-      return `${progress} · 生成中`;
+      return t(`${progress} · 生成中`, `${progress} · generating`);
     case "paused":
-      return `${progress} · 已暂停`;
+      return t(`${progress} · 已暂停`, `${progress} · paused`);
     default:
-      return `${progress} · 朗读中`;
+      return t(`${progress} · 朗读中`, `${progress} · reading`);
   }
 }
 
 function formatJobMessage(job: PersistedFileJob): string {
-  const attempt = job.attempt > 0 ? ` · 第 ${job.attempt} 次` : "";
+  const attempt = job.attempt > 0 ? t(` · 第 ${job.attempt} 次`, ` · attempt ${job.attempt}`) : "";
   switch (job.status) {
     case "queued":
-      return "等待转写";
+      return t("等待转写", "Waiting to transcribe");
     case "preparing":
-      return `正在准备音频${attempt}`;
+      return t(`正在准备音频${attempt}`, `Preparing audio${attempt}`);
     case "transcribing":
-      return `语音识别中${attempt}`;
+      return t(`语音识别中${attempt}`, `Recognizing speech${attempt}`);
     case "retry-wait":
-      return `等待自动重试${attempt} · ${job.lastError ?? "临时错误"}`;
+      return t(`等待自动重试${attempt} · ${job.lastError ?? "临时错误"}`, `Waiting to retry${attempt} · ${job.lastError ?? "Temporary error"}`);
     case "completed":
-      return job.outputPath ? `已写入 ${job.outputPath}` : "转写完成";
+      return job.outputPath ? t(`已写入 ${job.outputPath}`, `Written to ${job.outputPath}`) : t("转写完成", "Transcription finished");
     case "failed":
-      return `失败${attempt} · ${job.lastError ?? "未知错误"}`;
+      return t(`失败${attempt} · ${job.lastError ?? "未知错误"}`, `Failed${attempt} · ${job.lastError ?? "Unknown error"}`);
   }
 }
 
 function transcriptCountLabel(count: number): string {
-  return count > 0 ? `${count} 个确定分句` : "等待声音";
+  return count > 0 ? t(`${count} 个确定分句`, `${count} confirmed segment(s)`) : t("等待声音", "Waiting for sound");
 }
 
 function basename(path: string): string {
@@ -280,7 +281,7 @@ export class CrispAsrView extends ItemView {
     const level = Math.max(0, Math.min(1, this.plugin.uiState.inputLevel));
     const percentage = Math.round(level * 100);
     if (this.levelMeter) {
-      this.levelMeter.ariaLabel = `输入音量 ${percentage}%`;
+      this.levelMeter.ariaLabel = t(`输入音量 ${percentage}%`, `Input level ${percentage}%`);
     }
     if (this.levelFill) {
       this.levelFill.style.width = `${percentage}%`;
@@ -289,7 +290,7 @@ export class CrispAsrView extends ItemView {
 
   private updateElapsed(elapsed: string): void {
     if (this.liveHeading && this.plugin.uiState.mode === "listening") {
-      this.liveHeading.textContent = `实时听写 · ${elapsed}`;
+      this.liveHeading.textContent = t(`实时听写 · ${elapsed}`, `Live dictation · ${elapsed}`);
     }
   }
 
@@ -340,7 +341,7 @@ export class CrispAsrView extends ItemView {
       const recoveryTitle = document.createElement("div");
       recoveryTitle.className = "crisp-asr-card__title";
       const recoveryHeading = document.createElement("strong");
-      recoveryHeading.textContent = "发现未写入的实时转写";
+      recoveryHeading.textContent = t("发现未写入的实时转写", "Unwritten live transcript found");
       const recoveryTime = document.createElement("span");
       recoveryTime.textContent = formatLocalMinute(
         state.recoveryDraft.startedAt,
@@ -349,13 +350,13 @@ export class CrispAsrView extends ItemView {
       const recoveryDescription = document.createElement("p");
       recoveryDescription.className = "crisp-asr-recovery__description";
       recoveryDescription.textContent = state.recoveryDraft.targetPath
-        ? `原目标：${state.recoveryDraft.targetPath}`
-        : "原听写没有指定目标笔记";
+        ? t(`原目标：${state.recoveryDraft.targetPath}`, `Original target: ${state.recoveryDraft.targetPath}`)
+        : t("原听写没有指定目标笔记", "The original dictation had no target note");
       const recoveryActions = document.createElement("div");
       recoveryActions.className = "crisp-asr-recovery__actions";
       createButton(
         recoveryActions,
-        "写回原笔记",
+        t("写回原笔记", "Write to original note"),
         "undo-2",
         "is-primary",
         () => void this.plugin.restoreLiveDraft("target"),
@@ -363,7 +364,7 @@ export class CrispAsrView extends ItemView {
       );
       createButton(
         recoveryActions,
-        "创建恢复笔记",
+        t("创建恢复笔记", "Create recovery note"),
         "file-plus-2",
         "is-secondary",
         () => void this.plugin.restoreLiveDraft("new-note"),
@@ -372,7 +373,7 @@ export class CrispAsrView extends ItemView {
       const discard = document.createElement("button");
       discard.type = "button";
       discard.className = "crisp-asr-recovery__discard";
-      discard.textContent = "丢弃";
+      discard.textContent = t("丢弃", "Discard");
       discard.disabled = state.mode !== "idle" && state.mode !== "error";
       discard.addEventListener("click", () => {
         void this.plugin.discardLiveDraft();
@@ -387,17 +388,17 @@ export class CrispAsrView extends ItemView {
     controlTitle.className = "crisp-asr-card__title";
     const controlHeading = document.createElement("strong");
     controlHeading.textContent = state.mode === "listening"
-      ? `实时听写 · ${snapshot.elapsed}`
-      : "实时听写";
+      ? t(`实时听写 · ${snapshot.elapsed}`, `Live dictation · ${snapshot.elapsed}`)
+      : t("实时听写", "Live dictation");
     this.liveHeading = controlHeading;
     const controlDescription = document.createElement("span");
     controlDescription.textContent = state.targetPath
-      ? `将写入 ${state.targetPath}`
+      ? t(`将写入 ${state.targetPath}`, `Will write to ${state.targetPath}`)
       : state.mode === "connecting"
           || state.mode === "listening"
           || state.mode === "finishing"
-        ? "结束后将创建一篇转写笔记"
-        : "可直接开始；未打开笔记时会新建转写笔记";
+        ? t("结束后将创建一篇转写笔记", "A transcript note will be created when you stop")
+        : t("可直接开始；未打开笔记时会新建转写笔记", "Ready to start; a new transcript note is created if no note is open");
     controlTitle.append(controlHeading, controlDescription);
     const actionRow = document.createElement("div");
     actionRow.className = "crisp-asr-actions";
@@ -410,7 +411,7 @@ export class CrispAsrView extends ItemView {
     profileField.className = "crisp-asr-field crisp-asr-profile-field";
     const profileLabel = document.createElement("span");
     profileLabel.className = "crisp-asr-field__header";
-    profileLabel.textContent = "口述场景";
+    profileLabel.textContent = t("口述场景", "Dictation scenario");
     const profileSelect = document.createElement("select");
     profileSelect.className = "crisp-asr-profile dropdown";
     profileSelect.disabled = locked;
@@ -432,11 +433,11 @@ export class CrispAsrView extends ItemView {
     const microphoneHeader = document.createElement("span");
     microphoneHeader.className = "crisp-asr-field__header";
     const microphoneLabel = document.createElement("span");
-    microphoneLabel.textContent = "麦克风";
+    microphoneLabel.textContent = t("麦克风", "Microphone");
     const refresh = document.createElement("button");
     refresh.type = "button";
     refresh.className = "crisp-asr-device-refresh clickable-icon";
-    refresh.ariaLabel = "刷新麦克风设备";
+    refresh.ariaLabel = t("刷新麦克风设备", "Refresh microphone devices");
     refresh.disabled = locked || testingMicrophone;
     setIcon(refresh, "refresh-cw");
     refresh.addEventListener("click", () => {
@@ -447,7 +448,7 @@ export class CrispAsrView extends ItemView {
     const testMicrophone = document.createElement("button");
     testMicrophone.type = "button";
     testMicrophone.className = "crisp-asr-microphone-test";
-    testMicrophone.textContent = testingMicrophone ? "停止测试" : "测试麦克风";
+    testMicrophone.textContent = testingMicrophone ? t("停止测试", "Stop test") : t("测试麦克风", "Test microphone");
     testMicrophone.disabled = locked;
     testMicrophone.addEventListener("click", () => {
       void this.plugin.toggleMicrophoneTest();
@@ -477,7 +478,7 @@ export class CrispAsrView extends ItemView {
     if (testingMicrophone && state.activeMicrophoneLabel) {
       const active = document.createElement("span");
       active.className = "crisp-asr-active-microphone";
-      active.textContent = `正在测试：${state.activeMicrophoneLabel}`;
+      active.textContent = t(`正在测试：${state.activeMicrophoneLabel}`, `Testing: ${state.activeMicrophoneLabel}`);
       microphoneField.append(active);
     }
     sourceControls.append(microphoneField);
@@ -494,11 +495,11 @@ export class CrispAsrView extends ItemView {
       void this.plugin.setSaveLiveAudio(saveCheckbox.checked);
     });
     const saveLabel = document.createElement("span");
-    saveLabel.textContent = "保存本次原始音频";
+    saveLabel.textContent = t("保存本次原始音频", "Save the raw audio of this session");
     saveAudio.append(saveCheckbox, saveLabel);
     const level = document.createElement("div");
     level.className = "crisp-asr-level";
-    level.ariaLabel = `输入音量 ${Math.round(state.inputLevel * 100)}%`;
+    level.ariaLabel = t(`输入音量 ${Math.round(state.inputLevel * 100)}%`, `Input level ${Math.round(state.inputLevel * 100)}%`);
     const levelFill = document.createElement("i");
     levelFill.className = "crisp-asr-level__fill";
     level.append(levelFill);
@@ -510,7 +511,7 @@ export class CrispAsrView extends ItemView {
 
     createButton(
       actionRow,
-      "开始",
+      t("开始", "Start"),
       "mic",
       "is-primary",
       () => void this.plugin.startLiveTranscription(),
@@ -519,7 +520,7 @@ export class CrispAsrView extends ItemView {
     const connecting = state.mode === "connecting";
     createButton(
       actionRow,
-      connecting ? "取消" : "结束并写入",
+      connecting ? t("取消", "Cancel") : t("结束并写入", "Stop and write"),
       connecting ? "x" : "square",
       "is-secondary",
       () => void this.plugin.stopLiveTranscription(),
@@ -530,9 +531,9 @@ export class CrispAsrView extends ItemView {
     if (state.mode === "listening") {
       const markers = document.createElement("div");
       markers.className = "crisp-asr-marker-actions";
-      createButton(markers, "重点", "star", "is-secondary", () => void this.plugin.addLiveMarker("important"));
-      createButton(markers, "新段落", "pilcrow", "is-secondary", () => void this.plugin.addLiveMarker("paragraph"));
-      createButton(markers, "待确认", "circle-help", "is-secondary", () => void this.plugin.addLiveMarker("question"));
+      createButton(markers, t("重点", "Highlight"), "star", "is-secondary", () => void this.plugin.addLiveMarker("important"));
+      createButton(markers, t("新段落", "New paragraph"), "pilcrow", "is-secondary", () => void this.plugin.addLiveMarker("paragraph"));
+      createButton(markers, t("待确认", "To confirm"), "circle-help", "is-secondary", () => void this.plugin.addLiveMarker("question"));
       controls.append(markers);
     }
 
@@ -541,7 +542,7 @@ export class CrispAsrView extends ItemView {
     const transcriptHeading = document.createElement("div");
     transcriptHeading.className = "crisp-asr-card__title";
     const transcriptTitle = document.createElement("strong");
-    transcriptTitle.textContent = "转写流";
+    transcriptTitle.textContent = t("转写流", "Transcript");
     const count = document.createElement("span");
     count.textContent = transcriptCountLabel(state.finalized.length);
     this.transcriptCount = count;
@@ -555,7 +556,7 @@ export class CrispAsrView extends ItemView {
       const emptyIcon = document.createElement("span");
       setIcon(emptyIcon, "audio-waveform");
       const emptyText = document.createElement("p");
-      emptyText.textContent = "开始实时听写，或在文件列表右键音频进行转写。";
+      emptyText.textContent = t("开始实时听写，或在文件列表右键音频进行转写。", "Start live dictation, or right-click an audio file in the file list to transcribe it.");
       empty.append(emptyIcon, emptyText);
       transcriptBody.append(empty);
     } else {
@@ -579,13 +580,13 @@ export class CrispAsrView extends ItemView {
     const smartHeading = document.createElement("div");
     smartHeading.className = "crisp-asr-card__title";
     const smartTitle = document.createElement("strong");
-    smartTitle.textContent = "智能处理";
+    smartTitle.textContent = t("智能处理", "Smart processing");
     const smartTarget = document.createElement("span");
     smartTarget.textContent = state.smartMode === "processing"
-      ? state.smartProgress || "正在处理"
+      ? state.smartProgress || t("正在处理", "Processing")
       : state.smartTargetPath
         ? basename(state.smartTargetPath)
-        : "打开一篇转写笔记";
+        : t("打开一篇转写笔记", "Open a transcript note");
     smartHeading.append(smartTitle, smartTarget);
     const smartActions = document.createElement("div");
     smartActions.className = "crisp-asr-smart-actions";
@@ -593,7 +594,7 @@ export class CrispAsrView extends ItemView {
       || state.smartMode === "processing";
     createButton(
       smartActions,
-      "分阶段创作",
+      t("分阶段创作", "Staged drafting"),
       "workflow",
       "is-primary",
       () => void this.plugin.startCreationWorkflow(),
@@ -601,7 +602,7 @@ export class CrispAsrView extends ItemView {
     );
     createButton(
       smartActions,
-      "润色整理",
+      t("润色整理", "Polish"),
       "wand-sparkles",
       "is-secondary",
       () => void this.plugin.startSmartProcessing("polish"),
@@ -609,7 +610,7 @@ export class CrispAsrView extends ItemView {
     );
     createButton(
       smartActions,
-      "重点提炼",
+      t("重点提炼", "Extract highlights"),
       "list-checks",
       "is-secondary",
       () => void this.plugin.startSmartProcessing("extract"),
@@ -617,7 +618,7 @@ export class CrispAsrView extends ItemView {
     );
     createButton(
       smartActions,
-      "自定义",
+      t("自定义", "Custom"),
       "sliders-horizontal",
       "is-secondary",
       () => void this.plugin.startSmartProcessing("custom"),
@@ -630,13 +631,13 @@ export class CrispAsrView extends ItemView {
     const readAloudHeading = document.createElement("div");
     readAloudHeading.className = "crisp-asr-card__title";
     const readAloudTitle = document.createElement("strong");
-    readAloudTitle.textContent = "朗读";
+    readAloudTitle.textContent = t("朗读", "Read aloud");
     const readAloudTarget = document.createElement("span");
     readAloudTarget.textContent = snapshot.readAloudStatus
       ? formatReadAloudStatus(snapshot.readAloudStatus)
       : snapshot.readAloudTargetPath
         ? basename(snapshot.readAloudTargetPath)
-        : "打开一篇笔记";
+        : t("打开一篇笔记", "Open a note");
     readAloudHeading.append(readAloudTitle, readAloudTarget);
     const readAloudActions = document.createElement("div");
     readAloudActions.className = "crisp-asr-read-aloud-actions";
@@ -644,14 +645,14 @@ export class CrispAsrView extends ItemView {
       const paused = snapshot.readAloudStatus.state === "paused";
       createButton(
         readAloudActions,
-        paused ? "继续" : "暂停",
+        paused ? t("继续", "Resume") : t("暂停", "Pause"),
         paused ? "play" : "pause",
         "is-primary",
         () => this.plugin.toggleReadAloudPause(),
       );
       createButton(
         readAloudActions,
-        "停止",
+        t("停止", "Stop"),
         "square",
         "is-secondary",
         () => this.plugin.stopReadAloud(),
@@ -659,7 +660,7 @@ export class CrispAsrView extends ItemView {
     } else {
       createButton(
         readAloudActions,
-        "朗读当前笔记",
+        t("朗读当前笔记", "Read current note aloud"),
         "volume-2",
         "is-primary",
         () => void this.plugin.readAloudTarget(),
@@ -673,19 +674,19 @@ export class CrispAsrView extends ItemView {
     const jobsHeading = document.createElement("div");
     jobsHeading.className = "crisp-asr-card__title";
     const jobsTitle = document.createElement("strong");
-    jobsTitle.textContent = "最近任务";
+    jobsTitle.textContent = t("最近任务", "Recent tasks");
     const jobsMeta = document.createElement("div");
     jobsMeta.className = "crisp-asr-jobs__meta";
     const jobsCount = document.createElement("span");
     jobsCount.textContent = state.jobs.length > 0
-      ? `${state.jobs.length} 项`
-      : "暂无";
+      ? t(`${state.jobs.length} 项`, `${state.jobs.length} item(s)`)
+      : t("暂无", "None");
     jobsMeta.append(jobsCount);
     const scanButton = document.createElement("button");
     scanButton.type = "button";
     scanButton.className = "crisp-asr-jobs__scan clickable-icon";
-    scanButton.textContent = "扫描录音";
-    scanButton.ariaLabel = "扫描未转写录音";
+    scanButton.textContent = t("扫描录音", "Scan recordings");
+    scanButton.ariaLabel = t("扫描未转写录音", "Scan untranscribed recordings");
     scanButton.addEventListener("click", () => {
       void this.plugin.scanUntranscribedRecordings();
     });
@@ -694,7 +695,7 @@ export class CrispAsrView extends ItemView {
       const toggle = document.createElement("button");
       toggle.type = "button";
       toggle.className = "crisp-asr-jobs__toggle";
-      toggle.textContent = this.showAllJobs ? "收起" : "查看全部";
+      toggle.textContent = this.showAllJobs ? t("收起", "Collapse") : t("查看全部", "Show all");
       toggle.setAttribute("aria-expanded", String(this.showAllJobs));
       toggle.addEventListener("click", () => {
         this.showAllJobs = !this.showAllJobs;
@@ -731,7 +732,7 @@ export class CrispAsrView extends ItemView {
       if (job.status === "failed") {
         const retry = document.createElement("button");
         retry.type = "button";
-        retry.textContent = "重试";
+        retry.textContent = t("重试", "Retry");
         retry.addEventListener("click", () => {
           void this.plugin.retryFileJob(job.id);
         });
@@ -740,7 +741,7 @@ export class CrispAsrView extends ItemView {
       if (job.status === "completed" && job.outputPath) {
         const open = document.createElement("button");
         open.type = "button";
-        open.textContent = "打开";
+        open.textContent = t("打开", "Open");
         open.addEventListener("click", () => {
           void this.plugin.openFileJobResult(job.id);
         });
@@ -753,7 +754,7 @@ export class CrispAsrView extends ItemView {
       ) {
         const remove = document.createElement("button");
         remove.type = "button";
-        remove.textContent = job.status === "queued" ? "取消" : "移除";
+        remove.textContent = job.status === "queued" ? t("取消", "Cancel") : t("移除", "Remove");
         remove.addEventListener("click", () => {
           void this.plugin.removeFileJob(job.id);
         });

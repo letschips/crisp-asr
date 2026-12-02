@@ -1,6 +1,7 @@
 import { pcm16PacketsToWav } from "./audio";
 import { transcribeFlash } from "./doubao-service";
 import type { RecognitionEnhancement } from "./recognition-context";
+import { t } from "./i18n";
 
 export interface DoubaoMobileRecorderClientOptions {
   apiKey: string;
@@ -19,7 +20,7 @@ export class DoubaoMobileRecorderClient {
   async connect(): Promise<void> {
     const key = this.options.apiKey.trim();
     if (!key) {
-      throw new Error("豆包 API Key 不能为空");
+      throw new Error(t("豆包 API Key 不能为空", "Doubao API key is required"));
     }
     this.packets = [];
     this.closed = false;
@@ -34,7 +35,7 @@ export class DoubaoMobileRecorderClient {
     if (this.closed) return;
     this.closed = true;
     if (this.packets.length === 0) {
-      throw new Error("未采集到音频数据（麦克风可能被系统静音，请检查设备后重试）");
+      throw new Error(t("未采集到音频数据（麦克风可能被系统静音，请检查设备后重试）", "No audio captured (the microphone may be muted by the system). Check your device and try again"));
     }
 
     const totalLength = this.packets.reduce(
@@ -43,7 +44,7 @@ export class DoubaoMobileRecorderClient {
     );
     // 16kHz 16-bit Mono 每秒 32,000 字节，若少于 0.3 秒（9,600 字节）视为主观误触或过短
     if (totalLength < 9_600) {
-      throw new Error("录音时间太短（不足 0.3 秒），请多说两句");
+      throw new Error(t("录音时间太短（不足 0.3 秒），请多说两句", "Recording too short (under 0.3 s). Speak a bit longer"));
     }
 
     const wavBuffer = pcm16PacketsToWav(this.packets);
@@ -70,7 +71,7 @@ export class DoubaoMobileRecorderClient {
         || msg.toLowerCase().includes("empty audio")
       ) {
         const seconds = (totalLength / 32_000).toFixed(1);
-        throw new Error(`未检测到清晰语音（已录音 ${seconds} 秒，请靠近麦克风大声说话）`);
+        throw new Error(t(`未检测到清晰语音（已录音 ${seconds} 秒，请靠近麦克风大声说话）`, `No clear speech detected (${seconds} s recorded). Move closer to the microphone and speak louder`));
       }
       throw error;
     }

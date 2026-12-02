@@ -2,6 +2,7 @@ import {
   float32ToPcm16Bytes,
   resampleMonoLinear,
 } from "./audio";
+import { t } from "./i18n";
 
 const TARGET_SAMPLE_RATE = 16_000;
 const PACKET_SAMPLES = 3_200;
@@ -122,10 +123,10 @@ export class LiveAudioMixer {
 
   async start(streams: MediaStream[]): Promise<MediaStream> {
     if (this.context) {
-      throw new Error("实时音频混音已经开始");
+      throw new Error(t("实时音频混音已经开始", "Live audio mixing has already started"));
     }
     if (streams.length === 0) {
-      throw new Error("没有可用于转写的音频输入");
+      throw new Error(t("没有可用于转写的音频输入", "No audio input available for transcription"));
     }
     const context = new this.ownerWindow.AudioContext();
     this.context = context;
