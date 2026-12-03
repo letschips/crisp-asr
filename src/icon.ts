@@ -1,3 +1,0 @@
-export const CRISP_ASR_ICON_ID = "crisp-asr";
-
-export const ICON_BARS_SCALE_MIDDLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="crisp-asr-title-icon-svg" aria-hidden="true"><rect width="2.8" height="12" x="1" y="6" rx="1.4" fill="currentColor"></rect><rect width="2.8" height="12" x="5.8" y="6" rx="1.4" fill="currentColor"></rect><rect width="2.8" height="12" x="10.6" y="6" rx="1.4" fill="currentColor"></rect><rect width="2.8" height="12" x="15.4" y="6" rx="1.4" fill="currentColor"></rect><rect width="2.8" height="12" x="20.2" y="6" rx="1.4" fill="currentColor"></rect></svg>`;
