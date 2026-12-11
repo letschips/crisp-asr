@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0 — 2026-12-11
+
+- 升级：Google Gemini 语音识别切换至 Gemini Transcribe 1（`gemini-transcribe-1` / `gemini-transcribe-live-1`），文件转写与词级时间戳最长 8 小时，说话人分离最长 15 分钟。
+- 修复：Gemini 实时听写 Smart 模式改为按会话槽位覆盖更新，避免多轮停顿重复前文，并支持语音清空与断线重连后保留前段。
+
 ## 0.13.1 — 2026-12-08
 
 - 修复：实时听写中途退出 Obsidian 时，最后十秒左右的转写可能没有存进恢复草稿。
