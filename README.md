@@ -5,6 +5,13 @@ connects directly to Doubao Speech Recognition or Google Gemini Transcribe 1,
 can transcribe audio files with Xiaomi MiMo, and reads notes aloud with Google
 Gemini 3.8 TTS.
 
+## Version 0.15.0
+
+- 听写可以写到光标处、当前笔记末尾或新建笔记，在面板的「写入」里选择。
+- 在面板里导入音频，或把音频拖到面板上；文件列表多选音频可以一起转写。
+- 点转写笔记时间轴里的时间，从那一刻播放录音；编辑状态下按住 ⌘（Windows 为 Ctrl）点。
+- 自动转写和批量转写在后台完成，完成后点提示打开笔记。
+
 ## Version 0.14.0
 
 - 文件转写使用 `gemini-transcribe-1`，文件与词级时间戳最长 8 小时；开启说话人分离（最多 8 人）最长 15 分钟。
