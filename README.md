@@ -5,6 +5,11 @@ connects directly to Doubao Speech Recognition or Google Gemini Transcribe 1,
 can transcribe audio files with Xiaomi MiMo, and reads notes aloud with Google
 Gemini 3.8 TTS.
 
+## Version 0.15.1
+
+- 右侧面板撑满整栏，听写时能看到更多文字；空闲时列出最近的转写笔记，点一下打开。
+- 笔记名太长时只截短名字，始终显示写到末尾还是光标处。
+
 ## Version 0.15.0
 
 - 听写可以写到光标处、当前笔记末尾或新建笔记，在面板的「写入」里选择。

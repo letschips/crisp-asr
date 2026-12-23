@@ -18,7 +18,7 @@
 .crisp-asr-shell {
   display: flex;
   min-height: 100%;
-  padding: 14px 12px 24px;
+  padding: 14px 12px;
   flex-direction: column;
   gap: 10px;
   container-type: inline-size;
@@ -216,6 +216,19 @@
 
 .crisp-asr-controls .crisp-asr-card__title span {
   max-width: 100%;
+}
+
+.crisp-asr-card__title .crisp-asr-target {
+  display: flex;
+}
+
+.crisp-asr-card__title .crisp-asr-target > span {
+  flex: 0 0 auto;
+  white-space: pre;
+}
+
+.crisp-asr-card__title .crisp-asr-target > .crisp-asr-target__name {
+  flex: 0 1 auto;
 }
 
 .crisp-asr-card__meta {
@@ -488,14 +501,73 @@
   opacity: 0.34;
 }
 
-.crisp-asr-transcript__body {
-  min-height: 72px;
-  max-height: 46vh;
-  padding: 0 12px 6px;
+/* 转写区占满面板剩余高度；窗口矮时保底 200px，整个面板再滚动 */
+.crisp-asr-transcript {
+  display: flex;
+  min-height: 200px;
+  flex: 1 1 0;
+  flex-direction: column;
+}
+
+.crisp-asr-transcript__body,
+.crisp-asr-recent {
+  min-height: 0;
+  flex: 1 1 0;
   overflow-y: auto;
-  user-select: text;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--text-muted) 20%, transparent) transparent;
+}
+
+.crisp-asr-transcript__body {
+  padding: 0 12px 6px;
+  user-select: text;
+}
+
+.crisp-asr-recent {
+  padding: 0 6px 6px;
+}
+
+.crisp-asr-recent .crisp-asr-empty {
+  padding: 0 6px;
+}
+
+.crisp-asr-shell .crisp-asr-recent__item {
+  display: flex;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 6px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  text-align: left;
+}
+
+.crisp-asr-shell .crisp-asr-recent__item:hover {
+  background: color-mix(in srgb, var(--text-normal) 5%, transparent);
+}
+
+.crisp-asr-recent__item strong,
+.crisp-asr-recent__item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crisp-asr-recent__item strong {
+  font-weight: 570;
+  font-size: var(--font-ui-smaller);
+}
+
+.crisp-asr-recent__item span {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 
 .crisp-asr-empty {
