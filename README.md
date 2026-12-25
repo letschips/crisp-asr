@@ -5,6 +5,11 @@ connects directly to Doubao Speech Recognition or Google Gemini Transcribe 1,
 can transcribe audio files with Xiaomi MiMo, and reads notes aloud with Google
 Gemini 3.8 TTS.
 
+## Version 0.16.0
+
+- 桌面端用豆包听写时，可以开启「单人听写二遍识别」。文字会先实时显示，停顿后再校正，定稿可能稍慢。默认关闭，多人说话人分离仍会自动启用二遍识别。
+- 遇到 401 时，插件会提示你核对新版控制台的豆包语音 API Key。火山方舟 Key 和旧版 App ID + Access Token 都不能用于这里。
+
 ## Version 0.15.2
 
 - 豆包能转写文件却无法开始听写？在桌面端的「豆包连接」里点「测试实时听写」。遇到 401，先核对豆包语音 API Key；遇到 403，检查 Key 所属项目的权限和已开通的资源。
