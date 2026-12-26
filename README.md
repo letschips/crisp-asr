@@ -5,6 +5,10 @@ connects directly to Doubao Speech Recognition or Google Gemini Transcribe 1,
 can transcribe audio files with Xiaomi MiMo, and reads notes aloud with Google
 Gemini 3.8 TTS.
 
+## Version 0.16.2
+
+- 卡片的边线和阴影可以跟随外观，与其他 Crisp 插件一致。
+
 ## Version 0.16.1
 
 - 豆包实时听写：误填文件转写资源或缺少 `volc.` 前缀时，设置页会提示。清空自定义资源 ID 或点击「恢复默认」，即可回到 2.0 小时版。
