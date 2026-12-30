@@ -5,6 +5,10 @@ connects directly to Doubao Speech Recognition or Google Gemini Transcribe 1,
 can transcribe audio files with Xiaomi MiMo, and reads notes aloud with Google
 Gemini 3.8 TTS.
 
+## Version 0.16.3
+
+- 优化使用体验。
+
 ## Version 0.16.2
 
 - 卡片的边线和阴影可以跟随外观，与其他 Crisp 插件一致。
@@ -119,7 +123,7 @@ Gemini 3.8 TTS.
 
 ## Version 0.6.2
 
-- 授权联网校验只在服务端明确拒绝时判定无效；授权服务不可用时继续离线使用。
+- 授权联网校验只在服务端明确拒绝时判定无效；首次激活需要联网，之后授权服务不可用时，本机可离线使用最长 45 天。
 
 ## Version 0.6.1
 
