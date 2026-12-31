@@ -5,6 +5,12 @@ connects directly to Doubao Speech Recognition, Alibaba Qwen ASR 4 or Google
 Gemini Transcribe 1, can transcribe audio files with Xiaomi MiMo, and reads notes
 aloud with Google Gemini 3.8 TTS or Qwen TTS 4.
 
+## Version 0.19.0
+
+- 手机文件列表右下角有「录音」按钮：点一下开始，再点一下结束，转写成新笔记并保存录音。填写语音识别 API Key 后显示，可在设置里关闭。
+- 手机听写时屏幕保持常亮。锁屏或切到其他 App 可能中断录音。
+- 保存了录音但转写失败时，可以直接点「重新转写」。
+
 ## Version 0.18.0
 
 - 电脑端可以边听录音边校对转写：在有录音和时间轴的转写笔记右上角，或面板「最近转写」里点耳机图标。点一句从那里播放，直接改字，时间轴和正文一起更新。

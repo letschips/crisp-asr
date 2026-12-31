@@ -1818,3 +1818,95 @@ body .modal.crisp-asr-smart-modal {
   margin-bottom: 1.25rem;
   line-height: 1.45;
 }
+
+/* Phones: "record" button over the file list, stacked above Crisp Tempo's and Crisp Pulse's. */
+button.crisp-asr-file-list-button.crisp-asr-file-list-button {
+  --crisp-asr-list-bottom: 12px;
+  --crisp-asr-list-lift: 0px;
+  position: absolute;
+  inset-inline-end: 16px;
+  bottom: calc(var(--crisp-asr-list-bottom) + var(--crisp-asr-list-lift));
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0.5px solid var(--background-modifier-border);
+  border-radius: 22px;
+  /* Raised controls can be translucent; the sidebar colour below keeps file names from showing through. */
+  background: linear-gradient(var(--raised-background, transparent), var(--raised-background, transparent)), var(--mobile-sidebar-background, var(--background-primary));
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / .10), 0 0 0 1px rgb(0 0 0 / .06);
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.crisp-asr-file-list-button-icon {
+  display: inline-flex;
+  --icon-size: 18px;
+}
+
+button.crisp-asr-file-list-button.crisp-asr-file-list-button.is-listening {
+  border-color: transparent;
+  background: var(--color-red);
+  color: #fff;
+}
+
+.crisp-asr-file-list-button.is-listening .crisp-asr-file-list-button-icon {
+  --icon-size: 14px;
+}
+
+.crisp-asr-file-list-button.is-listening svg {
+  fill: currentColor;
+}
+
+button.crisp-asr-file-list-button.crisp-asr-file-list-button.is-finishing {
+  opacity: 1;
+  color: var(--text-muted);
+}
+
+.has-crisp-pulse-memo-switch > button.crisp-asr-file-list-button.crisp-asr-file-list-button,
+.has-crisp-tempo-file-list-button > button.crisp-asr-file-list-button.crisp-asr-file-list-button {
+  --crisp-asr-list-lift: 54px;
+}
+
+.has-crisp-pulse-memo-switch.has-crisp-tempo-file-list-button > button.crisp-asr-file-list-button.crisp-asr-file-list-button {
+  --crisp-asr-list-lift: 108px;
+}
+
+/* Older Obsidian keeps a row of buttons under the list; the native interface floats a toolbar over it. */
+.nav-header:not(.mod-no-buttons) ~ button.crisp-asr-file-list-button.crisp-asr-file-list-button {
+  --crisp-asr-list-bottom: 72px;
+}
+
+body.has-native-chrome button.crisp-asr-file-list-button.crisp-asr-file-list-button {
+  --crisp-asr-list-bottom: calc(var(--native-toolbar-clearance, 76px) + 16px);
+}
+
+/* Room for the last rows to scroll clear of the buttons. */
+.has-crisp-asr-file-list-button .nav-files-container::after {
+  content: "";
+  display: block;
+  height: 48px;
+}
+
+.has-crisp-asr-file-list-button.has-crisp-pulse-memo-switch .nav-files-container.nav-files-container::after,
+.has-crisp-asr-file-list-button.has-crisp-tempo-file-list-button .nav-files-container.nav-files-container::after {
+  height: 102px;
+}
+
+.has-crisp-asr-file-list-button.has-crisp-pulse-memo-switch.has-crisp-tempo-file-list-button .nav-files-container.nav-files-container::after {
+  height: 156px;
+}
+
+.crisp-asr-retry.crisp-asr-retry {
+  margin-top: 8px;
+}
+
+/* Clear of the phone's navigation bar, and of the keyboard with its toolbar. */
+body.is-phone .crisp-asr-live-strip {
+  bottom: max(calc(var(--safe-area-inset-bottom, 0px) + 92px), calc(var(--keyboard-height, 0px) + 60px));
+}
