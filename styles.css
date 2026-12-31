@@ -1455,11 +1455,8 @@
   display: block;
   width: var(--crisp-asr-orb-size);
   height: var(--crisp-asr-orb-size);
-  color: #007aff;
-}
-
-.theme-dark .crisp-asr-live-strip__orb {
-  color: #0a84ff;
+  /* A little text color keeps the fine threads readable under pale accents. */
+  color: color-mix(in srgb, var(--crisp-asr-strip-accent) 75%, var(--text-normal));
 }
 
 .crisp-asr-live-strip__status {
