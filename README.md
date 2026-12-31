@@ -5,6 +5,12 @@ connects directly to Doubao Speech Recognition, Alibaba Qwen ASR 4 or Google
 Gemini Transcribe 1, can transcribe audio files with Xiaomi MiMo, and reads notes
 aloud with Google Gemini 3.8 TTS or Qwen TTS 4.
 
+## Version 0.18.0
+
+- 电脑端可以边听录音边校对转写：在有录音和时间轴的转写笔记右上角，或面板「最近转写」里点耳机图标。点一句从那里播放，直接改字，时间轴和正文一起更新。
+- 改了一个词，可以把其余相同的词一起改掉，或加入术语库。
+- 实时听写写入「新建笔记」并打开「同时保存录音」时，笔记自带时间轴，可以直接校对。
+
 ## Version 0.17.0
 
 - 电脑端豆包实时听写支持 2.5。新安装默认使用；已经在用的保持原来的选择，在面板的「模型」里选「豆包 2.5」即可切换。
