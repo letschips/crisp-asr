@@ -1,9 +1,15 @@
 # Crisp ASR
 
 Crisp ASR is an Obsidian plugin by **letschips** for desktop and mobile that
-connects directly to Doubao Speech Recognition or Google Gemini Transcribe 1,
-can transcribe audio files with Xiaomi MiMo, and reads notes aloud with Google
-Gemini 3.8 TTS.
+connects directly to Doubao Speech Recognition, Alibaba Qwen ASR 4 or Google
+Gemini Transcribe 1, can transcribe audio files with Xiaomi MiMo, and reads notes
+aloud with Google Gemini 3.8 TTS or Qwen TTS 4.
+
+## Version 0.17.0
+
+- 电脑端豆包实时听写支持 2.5。新安装默认使用；已经在用的保持原来的选择，在面板的「模型」里选「豆包 2.5」即可切换。
+- 语音识别和朗读新增阿里千问，填写千问 API Key 后可用于实时听写、文件转写和朗读。
+- 面板可以直接选择模型；少用的选项收进「更多选项」，转写内容可以收起。
 
 ## Version 0.16.3
 
@@ -351,7 +357,7 @@ engine and adds an optional, separate AI text-processing layer.
 - Store the API key through Obsidian SecretStorage rather than plugin data.
 
 The plugin sends selected files and microphone audio directly to the speech
-provider selected in settings (Volcengine or Google Gemini). It does not run a
+provider selected in settings (Volcengine, Alibaba Qwen or Google Gemini). It does not run a
 proxy service.
 
 ## 多设备与授权名额 / Vault seats and devices

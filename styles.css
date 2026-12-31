@@ -349,6 +349,29 @@
   width: 100%;
 }
 
+.crisp-asr-shell .crisp-asr-options-toggle {
+  display: flex;
+  min-width: 0;
+  min-height: 26px;
+  margin: 0 -6px -4px;
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.crisp-asr-options-toggle > span {
+  flex: 0 0 auto;
+}
+
+.crisp-asr-options-toggle > .crisp-asr-options-toggle__summary {
+  min-width: 0;
+  margin-left: auto;
+  flex: 0 1 auto;
+  overflow: hidden;
+  color: var(--text-faint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .crisp-asr-field {
   display: grid;
   min-width: 0;
@@ -502,12 +525,25 @@
   opacity: 0.34;
 }
 
-/* 转写区占满面板剩余高度；窗口矮时保底 200px，整个面板再滚动 */
+/* 转写文字和垫底的最近转写都占满剩余高度；窗口矮时保底，整个面板再滚动 */
 .crisp-asr-transcript {
   display: flex;
   min-height: 200px;
   flex: 1 1 0;
   flex-direction: column;
+}
+
+.crisp-asr-transcript.is-recent {
+  min-height: 160px;
+}
+
+.crisp-asr-transcript.is-folded {
+  min-height: 0;
+  flex: 0 0 auto;
+}
+
+.crisp-asr-transcript.is-folded .crisp-asr-transcript__body {
+  display: none;
 }
 
 .crisp-asr-transcript__body,
@@ -538,9 +574,9 @@
   height: auto;
   margin: 0;
   padding: 6px;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 1px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
   border: 0;
   border-radius: 9px;
   background: transparent;
@@ -561,11 +597,13 @@
 }
 
 .crisp-asr-recent__item strong {
+  min-width: 0;
   font-weight: 570;
   font-size: var(--font-ui-smaller);
 }
 
 .crisp-asr-recent__item span {
+  flex: 0 0 auto;
   color: var(--text-muted);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
